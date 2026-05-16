@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criar Meu Perfume — Fragantia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #F5F0E8;
+  --sand: #E8DDCA;
+  --gold: #B8933A;
+  --gold-light: #D4AC5A;
+  --brown: #3C2A1E;
+  --brown-mid: #6B4C35;
+  --brown-light: #A07855;
+  --noir: #1A1008;
+  --noir-soft: #231508;
+  --white: #FDFAF4;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Jost', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--noir);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 4rem;
+  background: rgba(26,16,8,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid rgba(184,147,58,0.2);
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  color: var(--gold-light);
+  text-decoration: none;
+}
+.logo span { font-style: italic; color: var(--cream); }
+.back-link {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(232,221,202,0.5);
+  text-decoration: none;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.back-link:hover { color: var(--gold-light); }
+
+/* PROGRESS BAR */
+.progress-bar-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(184,147,58,0.1);
+  z-index: 200;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brown-mid), var(--gold), var(--gold-light));
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+/* LAYOUT */
+.wizard-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 7rem 2rem 6rem;
+}
+
+/* STEP INDICATORS */
+.steps-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 4rem;
+}
+.step-dot-wrap {
+  display: flex;
+  align-items: center;
+}
+.step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 0.5px solid rgba(184,147,58,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: rgba(232,221,202,0.35);
+  transition: all 0.4s;
+  position: relative;
+  cursor: default;
+}
+.step-dot.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(184,147,58,0.08);
+}
+.step-dot.done {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--noir);
+}
+.step-dot.done::after {
+  content: '✓';
+  font-size: 0.8rem;
+}
+.step-dot:not(.done) .dot-num { display: block; }
+.step-dot.done .dot-num { display: none; }
+.step-line {
+  width: 60px;
+  height: 0.5px;
+  background: rgba(184,147,58,0.15);
+  transition: background 0.4s;
+}
+.step-line.done { background: var(--gold); }
+
+/* STEP LABEL */
+.step-dot-label {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(232,221,202,0.3);
+  transition: color 0.4s;
+}
+.step-dot.active .step-dot-label { color: var(--gold); }
+.step-dot.done .step-dot-label { color: rgba(184,147,58,0.5); }
+
+/* STEP PANELS */
+.step-panel {
+  display: none;
+  animation: fadeUp 0.5s ease forwards;
+}
+.step-panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* STEP HEADER */
+.step-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.step-eyebrow {
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+  display: block;
+}
+.step-header h2 {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--white);
+}
+.step-header h2 em { font-style: italic; color: var(--gold-light); }
+.step-header p {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: rgba(232,221,202,0.55);
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* CARDS GRID */
+.cards-grid {
+  display: grid;
+  gap: 1rem;
+}
+.cards-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.cards-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.cards-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.choice-card {
+  border: 0.5px solid rgba(184,147,58,0.15);
+  padding: 1.6rem 1.4rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.choice-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(184,147,58,0.0);
+  transition: background 0.3s;
+}
+.choice-card:hover { border-color: rgba(184,147,58,0.4); }
+.choice-card:hover::before { background: rgba(184,147,58,0.04); }
+.choice-card.selected {
+  border-color: var(--gold);
+  background: rgba(184,147,58,0.07);
+}
+.choice-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 0.8rem; right: 0.9rem;
+  font-size: 0.75rem;
+  color: var(--gold);
+  background: rgba(184,147,58,0.15);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 20px;
+  text-align: center;
+}
+.card-icon {
+  font-size: 2rem;
+  margin-bottom: 0.8rem;
+  display: block;
+  line-height: 1;
+}
+.card-title {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--cream);
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.card-sub {
+  font-size: 0.78rem;
+  color: rgba(232,221,202,0.5);
+  line-height: 1.5;
+}
+
+/* NOTES SLIDERS */
+.notes-section { margin-bottom: 2rem; }
+.notes-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.2rem;
+  display: block;
+}
+.note-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.8rem 1.2rem;
+  border: 0.5px solid rgba(184,147,58,0.1);
+  transition: border-color 0.3s;
+}
+.note-row:hover { border-color: rgba(184,147,58,0.25); }
+.note-emoji { font-size: 1.2rem; flex-shrink: 0; width: 28px; text-align: center; }
+.note-name {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--cream);
+  flex: 1;
+  min-width: 80px;
+}
+input[type=range] {
+  flex: 2;
+  -webkit-appearance: none;
+  height: 2px;
+  background: rgba(184,147,58,0.2);
+  outline: none;
+  border-radius: 2px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+.note-val {
+  font-size: 0.75rem;
+  color: var(--gold);
+  width: 24px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* TEXT INPUTS */
+.field-wrap { margin-bottom: 1.5rem; }
+.field-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+  display: block;
+}
+textarea, input[type=text], input[type=email] {
+  width: 100%;
+  background: rgba(184,147,58,0.04);
+  border: 0.5px solid rgba(184,147,58,0.2);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 300;
+  padding: 0.9rem 1.1rem;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.3s;
+}
+textarea:focus, input[type=text]:focus, input[type=email]:focus {
+  border-color: var(--gold);
+}
+textarea::placeholder, input::placeholder { color: rgba(232,221,202,0.25); }
+
+/* DIVIDER */
+.divider {
+  height: 0.5px;
+  background: rgba(184,147,58,0.12);
+  margin: 2rem 0;
+}
+
+/* BOTTLE PREVIEW */
+.bottle-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 0 2rem;
+}
+.bottle-preview-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+}
+
+/* SUMMARY */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.summary-item {
+  padding: 1.2rem 1.4rem;
+  border: 0.5px solid rgba(184,147,58,0.15);
+}
+.summary-key {
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(184,147,58,0.6);
+  margin-bottom: 0.4rem;
+  display: block;
+}
+.summary-val {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--cream);
+}
+
+/* NAVIGATION BUTTONS */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 0.5px solid rgba(184,147,58,0.1);
+}
+.btn-back {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(232,221,202,0.4);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.6rem 0;
+  border-bottom: 0.5px solid transparent;
+  transition: color 0.3s, border-color 0.3s;
+}
+.btn-back:hover { color: var(--cream); border-color: rgba(232,221,202,0.3); }
+.btn-next {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--noir);
+  border: none;
+  padding: 0.9rem 2.2rem;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+.btn-next:hover { background: var(--gold-light); transform: translateY(-1px); }
+.btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* SUCCESS */
+.success-screen {
+  text-align: center;
+  padding: 3rem 0;
+  animation: fadeUp 0.7s ease forwards;
+}
+.success-icon {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 0.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2rem;
+  font-size: 2rem;
+  animation: popIn 0.5s 0.3s both;
+}
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.success-screen h2 {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+.success-screen h2 em { font-style: italic; color: var(--gold-light); }
+.success-screen p {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: rgba(232,221,202,0.6);
+  max-width: 460px;
+  margin: 0 auto 2.5rem;
+}
+.success-num {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 3.5rem;
+  color: var(--gold-light);
+  letter-spacing: 0.1em;
+  margin: 1rem 0;
+}
+.success-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-outline {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 0.5px solid rgba(184,147,58,0.4);
+  color: var(--gold-light);
+  padding: 0.8rem 1.8rem;
+  text-decoration: none;
+  transition: background 0.3s;
+  cursor: pointer;
+  background: none;
+}
+.btn-outline:hover { background: rgba(184,147,58,0.1); }
+
+/* MULTI SELECT HINT */
+.hint {
+  text-align: center;
+  font-size: 0.75rem;
+  color: rgba(232,221,202,0.35);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+/* INTENSITY VISUAL */
+.intensity-bar {
+  height: 4px;
+  border-radius: 2px;
+  margin-top: 2px;
+  transition: width 0.3s;
+}
+
+@media (max-width: 700px) {
+  nav { padding: 1rem 1.5rem; }
+  .wizard-wrap { padding: 6rem 1.2rem 4rem; }
+  .cards-grid.cols-3, .cards-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+  .cards-grid.cols-2 { grid-template-columns: 1fr; }
+  .step-line { width: 30px; }
+  .summary-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav>
+  <a href="index.html" class="logo">Frag<span>antia</span></a>
+  <a href="index.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Voltar ao site
+  </a>
+</nav>
+
+<div class="wizard-wrap">
+
+  <!-- STEP INDICATORS -->
+  <div class="steps-nav" id="stepsNav">
+    <div class="step-dot-wrap">
+      <div class="step-dot active" id="dot-1">
+        <span class="dot-num">1</span>
+        <span class="step-dot-label">Perfil</span>
+      </div>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="dot-2">
+        <span class="dot-num">2</span>
+        <span class="step-dot-label">Família</span>
+      </div>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="dot-3">
+        <span class="dot-num">3</span>
+        <span class="step-dot-label">Notas</span>
+      </div>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="dot-4">
+        <span class="dot-num">4</span>
+        <span class="step-dot-label">Estilo</span>
+      </div>
+    </div>
+    <div class="step-line" id="line-4"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="dot-5">
+        <span class="dot-num">5</span>
+        <span class="step-dot-label">Memória</span>
+      </div>
+    </div>
+    <div class="step-line" id="line-5"></div>
+    <div class="step-dot-wrap">
+      <div class="step-dot" id="dot-6">
+        <span class="dot-num">6</span>
+        <span class="step-dot-label">Resumo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: PERFIL -->
+  <div class="step-panel active" id="step-1">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 1 de 6 — Sobre você</span>
+      <h2>Vamos começar com<br>sua <em>identidade</em></h2>
+      <p>Para criar algo verdadeiramente seu, precisamos te conhecer um pouco.</p>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Seu nome</label>
+      <input type="text" id="input-name" placeholder="Como gostaria de ser chamado(a)?" maxlength="60">
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Email para receber sua fórmula</label>
+      <input type="email" id="input-email" placeholder="seu@email.com.br" maxlength="100">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-wrap">
+      <label class="field-label">O perfume será para</label>
+    </div>
+    <div class="cards-grid cols-3">
+      <div class="choice-card" data-group="uso" data-val="Uso próprio" onclick="selectCard(this)">
+        <span class="card-icon">🧴</span>
+        <span class="card-title">Para mim</span>
+        <span class="card-sub">Meu perfume exclusivo</span>
+      </div>
+      <div class="choice-card" data-group="uso" data-val="Presente" onclick="selectCard(this)">
+        <span class="card-icon">🎁</span>
+        <span class="card-title">Presente</span>
+        <span class="card-sub">Para alguém especial</span>
+      </div>
+      <div class="choice-card" data-group="uso" data-val="Casal" onclick="selectCard(this)">
+        <span class="card-icon">💑</span>
+        <span class="card-title">Para nós dois</span>
+        <span class="card-sub">Uma fragrância compartilhada</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="field-wrap">
+      <label class="field-label">Você prefere fragrâncias</label>
+    </div>
+    <div class="cards-grid cols-2">
+      <div class="choice-card" data-group="genero" data-val="Femininas" onclick="selectCard(this)">
+        <span class="card-icon">🌸</span>
+        <span class="card-title">Femininas</span>
+        <span class="card-sub">Florais, delicadas, envolventes</span>
+      </div>
+      <div class="choice-card" data-group="genero" data-val="Masculinas" onclick="selectCard(this)">
+        <span class="card-icon">🌿</span>
+        <span class="card-title">Masculinas</span>
+        <span class="card-sub">Terrosas, amadeiradas, sólidas</span>
+      </div>
+      <div class="choice-card" data-group="genero" data-val="Unissex" onclick="selectCard(this)">
+        <span class="card-icon">✨</span>
+        <span class="card-title">Unissex</span>
+        <span class="card-sub">Sem fronteiras, pura essência</span>
+      </div>
+      <div class="choice-card" data-group="genero" data-val="Sem preferência" onclick="selectCard(this)">
+        <span class="card-icon">🔮</span>
+        <span class="card-title">Sem preferência</span>
+        <span class="card-sub">Me surpreenda!</span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <span></span>
+      <button class="btn-next" onclick="goTo(2)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: FAMÍLIA OLFATIVA -->
+  <div class="step-panel" id="step-2">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 2 de 6 — Família olfativa</span>
+      <h2>Qual <em>universo sensorial</em><br>fala mais alto em você?</h2>
+      <p>Escolha uma ou mais famílias que chamam sua atenção. Não existe resposta errada.</p>
+    </div>
+    <p class="hint">Você pode selecionar múltiplas opções</p>
+
+    <div class="cards-grid cols-2">
+      <div class="choice-card multi" data-group="familia" data-val="Floral" onclick="toggleCard(this)">
+        <span class="card-icon">🌹</span>
+        <span class="card-title">Floral</span>
+        <span class="card-sub">Rosa, jasmim, íris, peônia — romântico e feminino</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Amadeirado" onclick="toggleCard(this)">
+        <span class="card-icon">🪵</span>
+        <span class="card-title">Amadeirado</span>
+        <span class="card-sub">Sândalo, cedro, oud, vetiver — profundo e sensual</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Oriental" onclick="toggleCard(this)">
+        <span class="card-icon">🌙</span>
+        <span class="card-title">Oriental</span>
+        <span class="card-sub">Âmbar, baunilha, resinas — misterioso e envolvente</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Fresco/Aquático" onclick="toggleCard(this)">
+        <span class="card-icon">🌊</span>
+        <span class="card-title">Fresco & Aquático</span>
+        <span class="card-sub">Marinho, chuva, brisa — limpo e leve</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Cítrico" onclick="toggleCard(this)">
+        <span class="card-icon">🍊</span>
+        <span class="card-title">Cítrico</span>
+        <span class="card-sub">Bergamota, limão, toranja — vibrante e solar</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Verde/Herbal" onclick="toggleCard(this)">
+        <span class="card-icon">🌿</span>
+        <span class="card-title">Verde & Herbal</span>
+        <span class="card-sub">Grama, folhas, chá — fresco e vital</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Chipré" onclick="toggleCard(this)">
+        <span class="card-icon">🍂</span>
+        <span class="card-title">Chipré</span>
+        <span class="card-sub">Musgo, patchouli, carvalho — terroso e sofisticado</span>
+      </div>
+      <div class="choice-card multi" data-group="familia" data-val="Gourmand" onclick="toggleCard(this)">
+        <span class="card-icon">🍫</span>
+        <span class="card-title">Gourmand</span>
+        <span class="card-sub">Chocolate, caramelo, café — doce e irresistível</span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(1)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(3)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: NOTAS -->
+  <div class="step-panel" id="step-3">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 3 de 6 — Intensidade das notas</span>
+      <h2>Ajuste cada <em>nota</em><br>ao seu gosto</h2>
+      <p>Arraste os controles para definir quanto de cada ingrediente você quer sentir na sua fragrância.</p>
+    </div>
+
+    <div class="notes-section">
+      <span class="notes-label">Notas de topo — primeiro impacto</span>
+      <div class="note-row">
+        <span class="note-emoji">🍋</span>
+        <span class="note-name">Bergamota</span>
+        <input type="range" min="0" max="10" value="5" oninput="updateVal(this,'v-bergamota')" id="bergamota">
+        <span class="note-val" id="v-bergamota">5</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🌸</span>
+        <span class="note-name">Neroli</span>
+        <input type="range" min="0" max="10" value="3" oninput="updateVal(this,'v-neroli')" id="neroli">
+        <span class="note-val" id="v-neroli">3</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🫚</span>
+        <span class="note-name">Pimenta Rosa</span>
+        <input type="range" min="0" max="10" value="2" oninput="updateVal(this,'v-pimenta')" id="pimenta">
+        <span class="note-val" id="v-pimenta">2</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="notes-section">
+      <span class="notes-label">Notas de coração — a alma do perfume</span>
+      <div class="note-row">
+        <span class="note-emoji">🌹</span>
+        <span class="note-name">Rosa</span>
+        <input type="range" min="0" max="10" value="6" oninput="updateVal(this,'v-rosa')" id="rosa">
+        <span class="note-val" id="v-rosa">6</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🌺</span>
+        <span class="note-name">Jasmim</span>
+        <input type="range" min="0" max="10" value="4" oninput="updateVal(this,'v-jasmim')" id="jasmim">
+        <span class="note-val" id="v-jasmim">4</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🌿</span>
+        <span class="note-name">Vetiver</span>
+        <input type="range" min="0" max="10" value="3" oninput="updateVal(this,'v-vetiver')" id="vetiver">
+        <span class="note-val" id="v-vetiver">3</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🪻</span>
+        <span class="note-name">Íris</span>
+        <input type="range" min="0" max="10" value="2" oninput="updateVal(this,'v-iris')" id="iris">
+        <span class="note-val" id="v-iris">2</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="notes-section">
+      <span class="notes-label">Notas de fundo — memória duradoura</span>
+      <div class="note-row">
+        <span class="note-emoji">🪵</span>
+        <span class="note-name">Sândalo</span>
+        <input type="range" min="0" max="10" value="5" oninput="updateVal(this,'v-sandalo')" id="sandalo">
+        <span class="note-val" id="v-sandalo">5</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🌑</span>
+        <span class="note-name">Oud</span>
+        <input type="range" min="0" max="10" value="2" oninput="updateVal(this,'v-oud')" id="oud">
+        <span class="note-val" id="v-oud">2</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🍦</span>
+        <span class="note-name">Baunilha</span>
+        <input type="range" min="0" max="10" value="3" oninput="updateVal(this,'v-baunilha')" id="baunilha">
+        <span class="note-val" id="v-baunilha">3</span>
+      </div>
+      <div class="note-row">
+        <span class="note-emoji">🌰</span>
+        <span class="note-name">Âmbar</span>
+        <input type="range" min="0" max="10" value="4" oninput="updateVal(this,'v-ambar')" id="ambar">
+        <span class="note-val" id="v-ambar">4</span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(2)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(4)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: ESTILO / INTENSIDADE -->
+  <div class="step-panel" id="step-4">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 4 de 6 — Estilo & Intensidade</span>
+      <h2>Como você quer<br><em>se apresentar</em> ao mundo?</h2>
+      <p>A intensidade define o quanto seu perfume preenche o espaço ao seu redor.</p>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Concentração (intensidade)</label>
+    </div>
+    <div class="cards-grid cols-2">
+      <div class="choice-card" data-group="concentracao" data-val="Eau de Cologne (leve, 2-4h)" onclick="selectCard(this)">
+        <span class="card-icon">💧</span>
+        <span class="card-title">Eau de Cologne</span>
+        <span class="card-sub">Muito leve e fresco. Dura 2 a 4 horas. Para quem prefere leveza.</span>
+      </div>
+      <div class="choice-card" data-group="concentracao" data-val="Eau de Toilette (moderado, 4-6h)" onclick="selectCard(this)">
+        <span class="card-icon">💦</span>
+        <span class="card-title">Eau de Toilette</span>
+        <span class="card-sub">Moderado e versátil. Dura 4 a 6 horas. O clássico do dia a dia.</span>
+      </div>
+      <div class="choice-card" data-group="concentracao" data-val="Eau de Parfum (marcante, 6-8h)" onclick="selectCard(this)">
+        <span class="card-icon">🫧</span>
+        <span class="card-title">Eau de Parfum</span>
+        <span class="card-sub">Rico e envolvente. Dura 6 a 8 horas. Para ocasiões especiais.</span>
+      </div>
+      <div class="choice-card" data-group="concentracao" data-val="Parfum (intenso, 8-12h)" onclick="selectCard(this)">
+        <span class="card-icon">✨</span>
+        <span class="card-title">Parfum Extrait</span>
+        <span class="card-sub">Intenso e duradouro. Dura 8 a 12 horas. A experiência máxima.</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-wrap">
+      <label class="field-label">Ocasião de uso</label>
+    </div>
+    <p class="hint">Pode selecionar mais de uma</p>
+    <div class="cards-grid cols-4">
+      <div class="choice-card multi" data-group="ocasiao" data-val="Dia a dia" onclick="toggleCard(this)">
+        <span class="card-icon">☀️</span>
+        <span class="card-title">Dia a dia</span>
+        <span class="card-sub"></span>
+      </div>
+      <div class="choice-card multi" data-group="ocasiao" data-val="Trabalho" onclick="toggleCard(this)">
+        <span class="card-icon">💼</span>
+        <span class="card-title">Trabalho</span>
+        <span class="card-sub"></span>
+      </div>
+      <div class="choice-card multi" data-group="ocasiao" data-val="Noite/Balada" onclick="toggleCard(this)">
+        <span class="card-icon">🌙</span>
+        <span class="card-title">Noite</span>
+        <span class="card-sub"></span>
+      </div>
+      <div class="choice-card multi" data-group="ocasiao" data-val="Eventos especiais" onclick="toggleCard(this)">
+        <span class="card-icon">🥂</span>
+        <span class="card-title">Eventos</span>
+        <span class="card-sub"></span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(3)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(5)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: MEMÓRIA / INSPIRAÇÃO -->
+  <div class="step-panel" id="step-5">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 5 de 6 — A alma do seu perfume</span>
+      <h2>Qual <em>memória, emoção</em><br>ou sensação você quer guardar?</h2>
+      <p>Esse é o coração do seu perfume. Conta tudo — nossa mestre perfumista vai ler com atenção.</p>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Uma memória ou lugar que te marcou</label>
+      <textarea id="input-memoria" rows="4" placeholder="Ex: O cheiro da casa da minha avó numa manhã de domingo, com café passado e jardim molhado…"></textarea>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Uma emoção que você quer sentir ao usar</label>
+      <textarea id="input-emocao" rows="3" placeholder="Ex: Confiança, leveza, sedução, paz, nostalgia…"></textarea>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Algo que você definitivamente NÃO quer</label>
+      <textarea id="input-nao" rows="2" placeholder="Ex: Nada muito doce, sem cheiro de sabonete, sem álcool forte…"></textarea>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Nome que você quer dar ao seu perfume (opcional)</label>
+      <input type="text" id="input-nome-perfume" placeholder="Ex: Manhã de Setembro, Maresia, Silêncio…" maxlength="60">
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(4)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(6)">Ver resumo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: RESUMO -->
+  <div class="step-panel" id="step-6">
+    <div class="step-header">
+      <span class="step-eyebrow">Passo 6 de 6 — Revisão</span>
+      <h2>Sua <em>fórmula pessoal</em><br>está quase pronta</h2>
+      <p>Confira tudo antes de enviar para nossa mestre perfumista.</p>
+    </div>
+
+    <!-- Frasco animado com cor dinâmica -->
+    <div class="bottle-preview">
+      <span class="bottle-preview-label">Sua fragrância exclusiva</span>
+      <svg id="previewBottle" width="160" height="260" viewBox="0 0 220 340" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation: float 5s ease-in-out infinite;">
+        <style>@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }</style>
+        <rect x="84" y="12" width="52" height="14" rx="4" fill="#B8933A" opacity="0.9"/>
+        <rect x="91" y="26" width="38" height="24" rx="3" fill="#C8A040"/>
+        <rect x="54" y="50" width="112" height="172" rx="18" fill="#1A1008" fill-opacity="0.9" stroke="#B8933A" stroke-width="0.5"/>
+        <rect x="70" y="64" width="16" height="80" rx="8" fill="rgba(255,255,255,0.05)"/>
+        <rect x="56" y="110" width="108" height="110" rx="0" fill="#B8933A" id="bottleLiquid" opacity="0.45"/>
+        <rect x="54" y="200" width="112" height="22" rx="8" fill="#B8933A" opacity="0.2"/>
+        <rect x="72" y="120" width="76" height="56" rx="4" fill="rgba(26,16,8,0.75)" stroke="rgba(184,147,58,0.35)" stroke-width="0.5"/>
+        <text x="110" y="143" text-anchor="middle" fill="#D4AC5A" font-family="Cormorant Garamond,serif" font-size="11" font-style="italic" letter-spacing="2">Fragantia</text>
+        <line x1="82" y1="149" x2="138" y2="149" stroke="rgba(184,147,58,0.3)" stroke-width="0.5"/>
+        <text id="bottleNameText" x="110" y="164" text-anchor="middle" fill="rgba(232,221,202,0.6)" font-family="Jost,sans-serif" font-size="7" letter-spacing="2">EXCLUSIVO</text>
+        <rect x="46" y="222" width="128" height="10" rx="5" fill="#3C2A1E"/>
+        <ellipse cx="110" cy="255" rx="55" ry="6" fill="rgba(0,0,0,0.35)"/>
+      </svg>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Tamanho do frasco</label>
+    </div>
+    <div class="cards-grid cols-3">
+      <div class="choice-card" data-group="tamanho" data-val="30ml" onclick="selectCard(this)">
+        <span class="card-icon">🧪</span>
+        <span class="card-title">30ml</span>
+        <span class="card-sub">Ideal para experimentar</span>
+      </div>
+      <div class="choice-card" data-group="tamanho" data-val="50ml" onclick="selectCard(this)">
+        <span class="card-icon">🫙</span>
+        <span class="card-title">50ml</span>
+        <span class="card-sub">O mais procurado</span>
+      </div>
+      <div class="choice-card" data-group="tamanho" data-val="100ml" onclick="selectCard(this)">
+        <span class="card-icon">🏺</span>
+        <span class="card-title">100ml</span>
+        <span class="card-sub">Para quem vai se apaixonar</span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-back" onclick="goTo(5)">← Voltar</button>
+      <button class="btn-next" id="submitBtn" onclick="submitForm()">Enviar minha fórmula ✦</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="step-panel" id="step-success">
+    <div class="success-screen">
+      <div class="success-icon">✦</div>
+      <h2>Sua fórmula foi<br><em>recebida com amor</em></h2>
+      <p>Nossa mestre perfumista já está estudando seu perfil. Em até 48h você receberá um contato para alinhar os detalhes finais e dar vida à sua fragrância exclusiva.</p>
+      <div class="success-num" id="successCode"></div>
+      <p style="font-size:0.78rem;margin-top:-1rem;margin-bottom:2rem;">Número da sua criação — guarde-o!</p>
+      <div class="success-actions">
+        <a href="index.html" class="btn-outline">← Voltar ao site</a>
+        <button class="btn-next" onclick="window.print()">Imprimir resumo</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wizard-wrap -->
+
+<script>
+const TOTAL_STEPS = 6;
+let currentStep = 1;
+
+const choices = {};
+
+function goTo(step) {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  if (step > TOTAL_STEPS) { showSuccess(); return; }
+
+  // update dots
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const dot = document.getElementById('dot-' + i);
+    const line = document.getElementById('line-' + i);
+    dot.classList.remove('active', 'done');
+    if (line) line.classList.remove('done');
+    if (i < step) { dot.classList.add('done'); if (line) line.classList.add('done'); }
+    else if (i === step) dot.classList.add('active');
+  }
+
+  currentStep = step;
+  document.getElementById('step-' + step).classList.add('active');
+
+  // update progress bar
+  const pct = ((step - 1) / TOTAL_STEPS) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  if (step === 6) buildSummary();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectCard(el) {
+  const group = el.dataset.group;
+  document.querySelectorAll('.choice-card[data-group="' + group + '"]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  choices[group] = el.dataset.val;
+}
+
+function toggleCard(el) {
+  el.classList.toggle('selected');
+  const group = el.dataset.group;
+  if (!choices[group]) choices[group] = [];
+  const val = el.dataset.val;
+  if (el.classList.contains('selected')) {
+    if (!choices[group].includes(val)) choices[group].push(val);
+  } else {
+    choices[group] = choices[group].filter(v => v !== val);
+  }
+}
+
+function updateVal(input, id) {
+  document.getElementById(id).textContent = input.value;
+}
+
+function buildSummary() {
+  const name = document.getElementById('input-name').value || 'Não informado';
+  const nomePerfume = document.getElementById('input-nome-perfume').value || 'A definir';
+  const familia = Array.isArray(choices.familia) ? choices.familia.join(', ') : (choices.familia || 'Não selecionado');
+  const ocasiao = Array.isArray(choices.ocasiao) ? choices.ocasiao.join(', ') : (choices.ocasiao || 'Não selecionado');
+
+  // update bottle label
+  const lbl = document.getElementById('bottleNameText');
+  if (lbl) lbl.textContent = (nomePerfume !== 'A definir' ? nomePerfume.toUpperCase().slice(0,12) : 'EXCLUSIVO');
+
+  const items = [
+    { k: 'Para', v: name },
+    { k: 'Uso', v: choices.uso || '—' },
+    { k: 'Gênero', v: choices.genero || '—' },
+    { k: 'Família olfativa', v: familia },
+    { k: 'Concentração', v: choices.concentracao || '—' },
+    { k: 'Ocasiões', v: ocasiao },
+    { k: 'Nome do perfume', v: nomePerfume },
+    { k: 'Topo dominante', v: leadNote() },
+  ];
+
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = items.map(i => `
+    <div class="summary-item">
+      <span class="summary-key">${i.k}</span>
+      <span class="summary-val">${i.v}</span>
+    </div>`).join('');
+}
+
+function leadNote() {
+  const notes = ['bergamota','neroli','pimenta','rosa','jasmim','vetiver','iris','sandalo','oud','baunilha','ambar'];
+  const labels = { bergamota:'Bergamota', neroli:'Neroli', pimenta:'Pimenta Rosa', rosa:'Rosa', jasmim:'Jasmim', vetiver:'Vetiver', iris:'Íris', sandalo:'Sândalo', oud:'Oud', baunilha:'Baunilha', ambar:'Âmbar' };
+  let max = -1, lead = '';
+  notes.forEach(n => {
+    const el = document.getElementById(n);
+    if (el && parseInt(el.value) > max) { max = parseInt(el.value); lead = labels[n]; }
+  });
+  return lead || '—';
+}
+
+function submitForm() {
+  document.getElementById('step-6').classList.remove('active');
+  showSuccess();
+}
+
+function showSuccess() {
+  // mark all dots done
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.classList.remove('active');
+    dot.classList.add('done');
+    const line = document.getElementById('line-' + i);
+    if (line) line.classList.add('done');
+  }
+  document.getElementById('progressBar').style.width = '100%';
+
+  const code = 'FRG-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Date.now().toString().slice(-4);
+  document.getElementById('successCode').textContent = code;
+  document.getElementById('step-success').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
